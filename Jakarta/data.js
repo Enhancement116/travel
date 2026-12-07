@@ -331,10 +331,10 @@ const SEED = [
   { id:'d5', date:'2026-12-12', title:'Sampai jumpa・回程', area:'Sarinah → Soekarno-Hatta', start:'08:00', items:[
     { id:'f1', title:'早餐・整理行李', place:'Thamrin, Jakarta', pri:'core', dur:75, minDur:45, move:10, mode:'walk', cost:0, note:'' },
     { id:'f2', title:'Sarinah 百貨買伴手禮', place:'Sarinah, Jakarta', hours:'10:00-22:00', hoursSrc:'ref', pri:'flex', dur:90, minDur:30, move:10, mode:'walk', cost:800000,
-      note:'印尼咖啡（麝香貓咖啡要認明認證）、Batik 蠟染、Silverqueen 巧克力、各種口味 Indomie。' },
+      note:'印尼咖啡（麝香貓咖啡要認明認證）、Batik 蠟染、Silverqueen 巧克力、各種口味 Indomie。想退稅：只在門口有「Tax Free Shop」標誌的店買，結帳時出示護照、跟店員要退稅用的發票（Faktur Pajak）。每張發票稅額要 Rp 50k 以上（約買 Rp 500k），全部加起來稅額要 Rp 500k 以上（約買 Rp 5jt）才能退；照目前預算 Rp 800k 退不到。' },
     { id:'f3', title:'退房 Check-out', place:'Thamrin, Jakarta', fixed:'12:00', pri:'anchor', dur:20, minDur:20, move:75, mode:'grab', cost:0,
       note:'週六往機場也可能塞車，Grab 抓 60～90 分鐘。' },
     { id:'f4', title:'CGK 報到・登機', place:'Soekarno-Hatta International Airport', fixed:'14:00', pri:'anchor', dur:150, minDur:150, move:0, mode:'walk', cost:0,
-      note:'航班時間待確認：請改成起飛前 3 小時。' },
+      note:'航班時間待確認：請改成起飛前 3 小時。有要退稅的話，托運行李前先到第三航廈 VAT Refund 櫃台（Gate 1、2 樓，24 小時），帶護照、退稅發票和還沒用過的商品；現金最多退 Rp 5jt，超過的部分要匯款。' },
   ]},
 ];
