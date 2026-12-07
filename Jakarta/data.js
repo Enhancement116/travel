@@ -109,9 +109,9 @@ const SEED = [
       options:[
         { short:'August', money:{ p2:[3000,4000], src:'ref', basis:'12 道 2 人約 Rp 300 萬；16 道約 Rp 400 萬（含稅、不配酒）',
       menu:[['12 道試吃套餐（約 90 分）','Rp 1.25jt++／人'],['16 道 Chef\'s Journey（約 120 分）','Rp 1.65jt++／人'],['配酒','另計']],
-      must:['一定要訂位，沒有單點','行程排 2 小時 → 16 道 Chef\'s Journey 剛好；想省就選 12 道'],
+      must:['一定要訂位，不能 walk-in：官網 augustjakarta.com 或 WhatsApp +62 877-3800-0808（電話：餐廳指南 估）','訂位時可能要先付訂金，約每人 Rp 500k（網友分享 估）','行程排 2 小時 → 16 道 Chef\'s Journey 剛好；想省就選 12 道'],
       avoid:['20 歲不能配酒（印尼 21 歲才能喝酒）','標價 ++ 要再加約 21%'],
-      srcs:[['Time Out：August','https://www.timeout.com/jakarta/restaurants/august'],['Asia\'s 50 Best：August','https://www.theworlds50best.com/asia/en/the-list/August.html']] }, title:'August 精緻餐廳', place:'August Restaurant, Jakarta', hours:'17:30-22:30', hoursSrc:'user', note:'' },
+      srcs:[['August 官網（訂位）','https://augustjakarta.com'],['WhatsApp 訂位','https://wa.me/6287738000808'],['Time Out：August','https://www.timeout.com/jakarta/restaurants/august'],['Asia\'s 50 Best：August','https://www.theworlds50best.com/asia/en/the-list/August.html']] }, title:'August 精緻餐廳', place:'August, Sequis Tower, Jl. Jenderal Sudirman Kav. 71, Jakarta', hours:'17:30-22:30；日一 休', hoursSrc:'ref', note:'在 Sequis Tower 1 樓（Sudirman 路上，SCBD 旁）。Grab 目的地搜「August Sequis Tower」。' },
         { short:'Meatguy 牛排', money:{ p2:[1000,1800], src:'est', basis:'2 人分一份大牛排＋沙拉＋甜點，含稅',
       menu:[['Hanging Tomahawk「Godfather」','招牌，價格未公開'],['The Prime Optima 500g','評論常點'],['45 天乾式熟成和牛肋眼','招牌'],['Tiramisu Mousse','評論推薦']],
       must:['兩人分一份 Tomahawk 或 Prime Optima＋烤沙拉','甜點 Tiramisu Mousse'],

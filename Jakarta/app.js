@@ -64,6 +64,15 @@ const mapDir = (a, b, mode) => `https://www.google.com/maps/dir/?api=1&origin=${
 function freshState(){
   return { v:1, seed:SEED_VERSION, days: JSON.parse(JSON.stringify(SEED)), traffic:0, rain:{}, done:{}, skip:{}, cut:{}, pins:{}, choice:{}, auto:{ skip:{}, cut:{} }, keep:{}, autoplan:true, sim:null, active:null, vat:[] };
 }
+// 不換版本也能修正地點：把舊存檔裡的地點換成 SEED 的新地點（保留今天的勾選）
+const PLACE_FIX = { 'August Restaurant, Jakarta': 'August, Sequis Tower, Jl. Jenderal Sudirman Kav. 71, Jakarta' };
+function patchPlaces(days){
+  const seedOpt = {}; SEED.forEach(d => d.items.forEach(it => (it.options || []).forEach(o => { if (o.place) seedOpt[o.place] = o; })));
+  days.forEach(d => (d.items || []).forEach(it => [it, ...(it.options || [])].forEach(o => {
+    const np = PLACE_FIX[o.place]; if (!np) return; const so = seedOpt[np];
+    o.place = np; if (so) { o.hours = so.hours; o.hoursSrc = so.hoursSrc; o.note = so.note; o.money = so.money; }
+  })));
+}
 function load(){
   try {
     const s = JSON.parse(localStorage.getItem(STORE));
@@ -73,6 +82,7 @@ function load(){
         setTimeout(() => toast('行程已更新為最新版本', false), 600);
         return f;
       }
+      patchPlaces(s.days);
       return Object.assign(freshState(), s);
     }
   } catch(e) {}
