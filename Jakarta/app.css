@@ -206,6 +206,9 @@ svg{display:block;flex:none}
 .vt-yn ul{margin:6px 0 0;padding-left:16px;font-size:13px;line-height:1.5;color:var(--ink)}
 .vt-bag{margin:0 0 6px;font-size:14px;line-height:1.5}
 .vt-bag b{color:#b5642a}
+.vt-way{border:1px solid var(--line-2);border-radius:14px;padding:10px 12px;margin:0 0 8px;background:var(--card)}
+.vt-way b{font-size:15px}
+.vt-way .vt-steps{margin:4px 0 0}
 .vt-steps{margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.7}
 .vt-min{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
 .vt-min div{border:1px solid var(--line-2);border-radius:14px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column}
