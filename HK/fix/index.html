@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
+<script>if(location.pathname.endsWith('/index.html'))history.replaceState(null,'',location.pathname.slice(0,-10)+location.search+location.hash)</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HKG_OPERATION | 香港行軍總署</title>
@@ -17,7 +18,7 @@
 
     <div class="sys-header">
         <div class="header-left">
-            <a href="index.html?hub=1" class="theme-toggle" style="text-decoration: none; display: flex; align-items: center; justify-content: center;" title="回主選單大廳">🏠</a>
+            <a href="./?hub=1" class="theme-toggle" style="text-decoration: none; display: flex; align-items: center; justify-content: center;" title="回主選單大廳">🏠</a>
             <button class="theme-toggle" id="btn-mtr" onclick="toggleMTR()" title="港鐵即時雷達">🚇</button>
             <button class="theme-toggle" id="btn-currency" onclick="toggleCurrency()" title="開啟匯率換算">💱</button>
             <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="切換深淺色">🌞</button>
