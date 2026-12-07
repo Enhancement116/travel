@@ -43,6 +43,7 @@ const ICONS = {
   swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   skip:'<path d="M6 6l12 12M18 6L6 18"/>',
+  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
 };
 const ic = (n, s=16, w=1.7) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
 const $ = (s, el=document) => el.querySelector(s);
@@ -61,14 +62,14 @@ const mapDir = (a, b, mode) => `https://www.google.com/maps/dir/?api=1&origin=${
    3. 狀態（存在 localStorage）
    ========================================================= */
 function freshState(){
-  return { v:1, seed:SEED_VERSION, days: JSON.parse(JSON.stringify(SEED)), traffic:0, rain:{}, done:{}, skip:{}, cut:{}, pins:{}, choice:{}, auto:{ skip:{}, cut:{} }, keep:{}, autoplan:true, sim:null, active:null };
+  return { v:1, seed:SEED_VERSION, days: JSON.parse(JSON.stringify(SEED)), traffic:0, rain:{}, done:{}, skip:{}, cut:{}, pins:{}, choice:{}, auto:{ skip:{}, cut:{} }, keep:{}, autoplan:true, sim:null, active:null, vat:[] };
 }
 function load(){
   try {
     const s = JSON.parse(localStorage.getItem(STORE));
     if (s && s.v === 1 && Array.isArray(s.days)) {
       if (s.seed !== SEED_VERSION) {   // 行程有新版：換成新行程，保留交通／天氣設定
-        const f = freshState(); f.traffic = s.seed >= 32 ? (s.traffic ?? 0) : 0; f.rain = s.rain || {};
+        const f = freshState(); f.traffic = s.seed >= 32 ? (s.traffic ?? 0) : 0; f.rain = s.rain || {}; f.vat = s.vat || [];
         setTimeout(() => toast('行程已更新為最新版本', false), 600);
         return f;
       }
@@ -511,7 +512,14 @@ function renderHome(){
       <div class="ts-big"><span>2 人約</span><b>${kRange(all.tot.map(Math.round))}</b><small>≈ ${kTWD(all.tot)}</small></div>
       ${spendGrid(all)}
       <p class="ts-note">含 Grab、吃喝、按摩、門票、購物；分頭的日子照目前選的方案算。不含機票、住宿。</p></section>` : '';
-  return `<section class="home"><div class="home-k">選擇日期</div>${list}</section>${totBox}
+  const vs = vatSum(), shop = all.c.shop;
+  const vatBox = `<button class="vatcard" data-act="open-vat">
+      <span class="vc-l"><span class="home-k">退稅</span>${vs.rows.length
+        ? (vs.refund ? `<b>可退 Rp ${comma(vs.refund)}</b><small>≈ NT$ ${comma(vs.refund / rate)}・已記 ${vs.rows.length} 張發票</small>`
+                     : `<b>還差稅額 Rp ${comma(vs.need)}</b><small>約再買 Rp ${comma(vs.needBuy)} ≈ NT$ ${comma(vs.needBuy / rate)}・已記 ${vs.rows.length} 張</small>`)
+        : `<b>目前會退 Rp 0</b><small>${shop ? `照購物預算 ${kRange(shop.map(Math.round))}，稅額約 ${idrShort(Math.round(vatOf(shop[1] * 1000) / 1000) * 1000)}，未滿 Rp 500k` : '還沒有購物'}・買東西時點這裡記發票</small>`}</span>
+      <span class="mb-r">計算 ${ic('arrow', 14)}</span></button>`;
+  return `<section class="home"><div class="home-k">選擇日期</div>${list}</section>${totBox}${vatBox}
     <p class="tail">Selamat jalan · 一路順風</p>`;
 }
 function renderTabs(){
@@ -924,7 +932,7 @@ const actions = {
     state = JSON.parse(s); save(); render(); toast('已復原', false);
   },
   close(){ closeSheet(); },
-  'open-fx'(){ openFx(); }, 'open-info'(){ openInfo(); }, 'open-settings'(){ openSettings(); },
+  'open-fx'(){ openFx(); }, 'open-vat'(){ openVat(); }, 'open-info'(){ openInfo(); }, 'open-settings'(){ openSettings(); },
 };
 
 document.addEventListener('click', e => {
@@ -971,7 +979,7 @@ function openSheet(html, onMount){
   document.body.style.overflow = 'hidden';
   onMount && onMount($('#sheetBody'));
 }
-function closeSheet(){ $('#sheet').hidden = true; document.body.style.overflow = ''; }
+function closeSheet(){ const wasVat = !!$('#vtA'); $('#sheet').hidden = true; document.body.style.overflow = ''; if (wasVat) render(); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
 
 /* 編輯行程 */
@@ -1240,6 +1248,57 @@ function openFx(){
   });
 }
 
+/* 退稅計算：價格含稅，一般商品實際稅率 11%（12% × 11/12）
+   每張發票稅額 ≥ Rp 50k 才算；合計 ≥ Rp 500k 才能退；現金最多 Rp 5jt，超過匯款 */
+const VAT_RATE = 0.11, VAT_MIN_EACH = 50000, VAT_MIN_TOTAL = 500000, VAT_CASH_MAX = 5000000;
+const vatOf = amt => Math.round(amt * VAT_RATE / (1 + VAT_RATE));
+const buyFor = v => Math.ceil(v * (1 + VAT_RATE) / VAT_RATE / 1000) * 1000;
+function vatSum(list = state.vat || []){
+  const rows = list.map(x => { const v = vatOf(x.amt); return Object.assign({}, x, { vat: v, ok: v >= VAT_MIN_EACH }); });
+  const okVat = rows.filter(r => r.ok).reduce((a, r) => a + r.vat, 0), amt = rows.reduce((a, r) => a + r.amt, 0);
+  const refund = okVat >= VAT_MIN_TOTAL ? okVat : 0, need = Math.max(0, VAT_MIN_TOTAL - okVat);
+  return { rows, okVat, amt, refund, need, needBuy: need ? buyFor(need) : 0, cash: Math.min(refund, VAT_CASH_MAX), bank: Math.max(0, refund - VAT_CASH_MAX) };
+}
+function openVat(){
+  state.vat = state.vat || [];
+  openSheet(`<div class="sh-k">Tax refund</div><h3>退稅計算</h3>
+    <p class="muted" style="margin:-4px 0 12px">只記門口貼「Tax Free Shop」的店、有退稅發票的金額（含稅價）。</p>
+    <label class="field"><span>發票金額（Rp，含稅）</span><input id="vtA" type="text" inputmode="numeric" autocomplete="off" placeholder="1,000,000" style="font-size:22px;font-weight:700"></label>
+    <label class="field"><span>店名（可不填）</span><input id="vtN" type="text" autocomplete="off" placeholder="例如 Sarinah"></label>
+    <p class="vt-live" id="vtLive">輸入金額會即時算出這張的稅額</p>
+    <div class="fxkeys"><button id="vtAdd" class="pri">${ic('plus',16)}記這張發票</button><button id="vtClr">全部清除</button></div>
+    <div id="vtSum"></div>
+    <ul class="info vt-rules">
+      <li><b>門檻</b>每張發票稅額 Rp 50k 以上（約買 Rp ${comma(buyFor(VAT_MIN_EACH))}）才算；全部加起來稅額 Rp 500k 以上（約買 Rp ${comma(buyFor(VAT_MIN_TOTAL))}）才能退。</li>
+      <li><b>怎麼算</b>一般商品稅率實際 11%，含稅價 × 11 ÷ 111 = 稅額。奢侈品稅率較高，這裡不算。</li>
+      <li><b>領錢</b>離境當天在第三航廈 VAT Refund 櫃台（Gate 1、2 樓，24 小時），托運前先去，帶護照、發票、沒用過的商品。現金最多 Rp 5jt，超過的部分匯款。</li>
+    </ul>`, body => {
+      const A = $('#vtA', body), N = $('#vtN', body), L = $('#vtLive', body), S = $('#vtSum', body);
+      const live = () => {
+        const n = numOf(A.value); if (!n) { L.textContent = '輸入金額會即時算出這張的稅額'; L.className = 'vt-live'; return; }
+        const v = vatOf(n), ok = v >= VAT_MIN_EACH;
+        L.innerHTML = `這張稅額 <b>Rp ${comma(v)}</b> ≈ NT$ ${comma(v / rate)}・${ok ? '可以算進退稅' : `未滿 Rp 50k，不能算（要買到 Rp ${comma(buyFor(VAT_MIN_EACH))}）`}`;
+        L.className = 'vt-live ' + (ok ? 'ok' : 'bad');
+      };
+      const draw = () => {
+        const s = vatSum();
+        if (!s.rows.length) { S.innerHTML = ''; return; }
+        S.innerHTML = `<ul class="vt-list">${s.rows.map((r, k) => `<li class="${r.ok ? '' : 'no'}"><span>${esc(r.name || `發票 ${k + 1}`)}</span><b>Rp ${comma(r.amt)}</b><em>稅 Rp ${comma(r.vat)}${r.ok ? '' : '・未滿不算'}</em><button data-k="${k}" aria-label="刪除這張">×</button></li>`).join('')}</ul>
+          <div class="vt-tot ${s.refund ? 'ok' : ''}">
+            <div><span>已買（含稅）</span><b>Rp ${comma(s.amt)}</b><small>≈ NT$ ${comma(s.amt / rate)}</small></div>
+            <div><span>可算的稅額</span><b>Rp ${comma(s.okVat)}</b><small>≈ NT$ ${comma(s.okVat / rate)}</small></div>
+            ${s.refund ? `<div class="big"><span>可退</span><b>Rp ${comma(s.refund)}</b><small>≈ NT$ ${comma(s.refund / rate)}${s.bank ? `・現金 Rp ${comma(s.cash)}＋匯款 Rp ${comma(s.bank)}` : '・機場領現金'}</small></div>`
+                       : `<div class="big"><span>還差稅額</span><b>Rp ${comma(s.need)}</b><small>約再買 Rp ${comma(s.needBuy)} ≈ NT$ ${comma(s.needBuy / rate)} 就能退</small></div>`}
+          </div>`;
+        S.querySelectorAll('.vt-list button').forEach(b => b.addEventListener('click', () => { state.vat.splice(+b.dataset.k, 1); save(); draw(); }));
+      };
+      A.addEventListener('input', () => { const fromEnd = A.value.length - (A.selectionEnd ?? A.value.length); A.value = comma(numOf(A.value)); const pos = Math.max(0, A.value.length - fromEnd); try { A.setSelectionRange(pos, pos); } catch(e) {} live(); });
+      $('#vtAdd', body).addEventListener('click', () => { const n = numOf(A.value); if (!n) return; state.vat.push({ amt: n, name: N.value.trim() }); save(); A.value = N.value = ''; live(); draw(); buzz && buzz(); });
+      $('#vtClr', body).addEventListener('click', () => { if (!state.vat.length || !confirm('清除所有發票紀錄？')) return; state.vat = []; save(); draw(); });
+      draw();
+  });
+}
+
 /* 實用資訊 */
 function openInfo(){
   const items = [
@@ -1247,7 +1306,7 @@ function openInfo(){
     ['時差', '雅加達（WIB, UTC+7）比台灣慢 1 小時。這個頁面的時間都是當地時間。'],
     ['天氣', '12 月是雨季，常見午後雷陣雨。戶外行程盡量排上午，碰到下雨就按「雨天備案」。帶把折傘、防水鞋。'],
     ['交通', 'Grab／Gojek 最方便，上車前核對車牌。尖峰（07–10、16–20）和下雨時塞車嚴重；交通預設「依時段」，會照出發時間自動估車程，碰到大塞車可以切到「塞爆」重算。MRT 南北線乾淨準時，適合 Thamrin ↔ Blok M。'],
-    ['退稅', '只有門口貼「Tax Free Shop」的店能退（2026 年稅率 12%，一般商品實際約 11%）。結帳時出示護照、拿退稅發票；每張發票稅額要 Rp 50k 以上，全部加起來稅額要 Rp 500k 以上（約買 Rp 5jt）。可能要先在「VAT Refund for Tourists」App 申請，每次入境只能申請一次。離境當天到第三航廈 VAT Refund 櫃台（Gate 1、2 樓，24 小時）領，托運前先去，商品要帶著給櫃台看；現金最多 Rp 5jt。目前行程的購物預算約 Rp 1–1.3jt，退不到。'],
+    ['退稅', '只有門口貼「Tax Free Shop」的店能退（2026 年稅率 12%，一般商品實際約 11%）。結帳時出示護照、拿退稅發票；每張發票稅額要 Rp 50k 以上，全部加起來稅額要 Rp 500k 以上（約買 Rp 5jt）。可能要先在「VAT Refund for Tourists」App 申請，每次入境只能申請一次。離境當天到第三航廈 VAT Refund 櫃台（Gate 1、2 樓，24 小時）領，托運前先去，商品要帶著給櫃台看；現金最多 Rp 5jt。目前行程的購物預算約 Rp 1–1.3jt，退不到。首頁和右上角的發票圖示可以即時算退稅。'],
     ['付款', '大商場、餐廳可刷卡；路邊攤、小店用現金。餐廳「++」約加 21%（稅 + 服務費），小費隨意。'],
     ['插座', '220–230V，雙圓孔（C／F 型），台灣電器需要轉接頭。'],
     ['禮儀', '參觀清真寺穿過膝、遮肩，女生帶絲巾；用右手遞東西。'],
