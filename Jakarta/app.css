@@ -176,6 +176,13 @@ svg{display:block;flex:none}
 .hide{display:none!important}
 .appbar{display:none}
 .home{padding:22px 0 0}
+.tripsum{margin:22px 0 4px;padding:16px 16px 14px;border:1px solid var(--line-2);border-radius:18px;background:var(--card)}
+.ts-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:2px 0 6px}
+.ts-big span{font-size:13px;color:var(--muted)}
+.ts-big b{font-size:24px;color:var(--emerald-2);font-variant-numeric:tabular-nums}
+.ts-big small{font-size:14px;color:var(--muted)}
+.tripsum .hd-spend{font-size:13.5px}
+.ts-note{margin:10px 0 0;font-size:12px;color:var(--faint);line-height:1.5}
 .home-k{font-size:11px;letter-spacing:.34em;color:var(--gold);font-weight:700;margin:0 0 6px}
 .hday{width:100%;display:grid;grid-template-columns:58px minmax(0,1fr) 20px;gap:14px;align-items:center;text-align:left;padding:18px 2px;border-bottom:1px solid var(--line)}
 .hday:first-of-type{border-top:1.5px solid var(--ink)}

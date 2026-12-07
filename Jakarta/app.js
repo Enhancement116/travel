@@ -504,7 +504,14 @@ function renderHome(){
       <span class="hd-go">${ic('arrow', 16)}</span>
     </button>`;
   }).join('');
-  return `<section class="home"><div class="home-k">選擇日期</div>${list}</section>
+  const all = { c:{}, tot:[0, 0], n:0 };   // 全程總計：每天依目前選的方案
+  state.days.forEach(d => { const sp = spendOf(compute(d)); all.n += sp.n; all.tot[0] += sp.tot[0]; all.tot[1] += sp.tot[1];
+    Object.entries(sp.c).forEach(([k, v]) => { all.c[k] = all.c[k] || [0, 0]; all.c[k][0] += v[0]; all.c[k][1] += v[1]; }); });
+  const totBox = all.n ? `<section class="tripsum"><div class="home-k">全程總計・${state.days.length} 天</div>
+      <div class="ts-big"><span>2 人約</span><b>${kRange(all.tot.map(Math.round))}</b><small>≈ ${kTWD(all.tot)}</small></div>
+      ${spendGrid(all)}
+      <p class="ts-note">含 Grab、吃喝、按摩、門票、購物；分頭的日子照目前選的方案算。不含機票、住宿。</p></section>` : '';
+  return `<section class="home"><div class="home-k">選擇日期</div>${list}</section>${totBox}
     <p class="tail">Selamat jalan · 一路順風</p>`;
 }
 function renderTabs(){
