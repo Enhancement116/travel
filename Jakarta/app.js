@@ -2,7 +2,7 @@
    2. 工具
    ========================================================= */
 const STORE = 'jkt2026.plan.v1';
-const SEED_VERSION = 34;   // 修改 SEED 行程後 +1，手機上舊的行程會自動換成新版
+const SEED_VERSION = 35;   // 修改 SEED 行程後 +1，手機上舊的行程會自動換成新版
 const RATE_KEY = 'jkt2026.rate';
 const FALLBACK_RATE = 530;              // 1 TWD ≈ 530 IDR（離線時用）
 const PRI = {
@@ -1273,10 +1273,11 @@ function openVat(){
       <div><span>合計最低</span><b>Rp ${comma(buyFor(VAT_MIN_TOTAL))}</b><small>≈ NT$ ${comma(buyFor(VAT_MIN_TOTAL) / rate)}</small></div>
     </div>
     <div class="vt-yn" data-norp>
-      <div class="y"><b>可以退</b><ul><li>在 Tax Free Shop 買、有退稅發票</li><li>一個月內買、帶出境的商品</li><li>還沒用過、可以給櫃台看</li></ul></div>
-      <div class="n"><b>不能退</b><ul><li>餐廳、按摩、飯店、Grab</li><li>在印尼已經吃掉、用掉的</li><li>一般店、沒有退稅發票</li><li>不能帶上飛機或禁止出口的</li></ul></div>
+      <div class="y"><b>可以退</b><ul><li>在 Tax Free Shop 買、有退稅發票</li><li>一個月內買、帶出境的商品</li><li>還沒用過、放手提給櫃台看</li></ul></div>
+      <div class="n"><b>不能退</b><ul><li>餐廳、按摩、飯店、Grab</li><li>在印尼已經吃掉、用掉的</li><li>一般店、沒有退稅發票</li><li>已經托運、櫃台看不到的</li><li>不能帶上飛機或禁止出口的</li></ul></div>
     </div>
-    <ol class="vt-steps" data-norp><li>到第三航廈先去 VAT Refund 櫃台（Gate 1、2 樓）</li><li>出示護照、發票、商品，領完錢</li><li>再去報到、托運、出境登機</li></ol>`, body => {
+    <p class="vt-bag" data-norp><b>退稅商品放手提，不要托運</b>：櫃台要看實品，托運就看不到了。</p>
+    <ol class="vt-steps" data-norp><li>報到拿登機證（退稅商品留在手提）</li><li>到 VAT Refund 櫃台（Gate 1、2 樓）出示護照、登機證、發票、商品，領完錢</li><li>再出境、登機</li></ol>`, body => {
       const A = $('#vtA', body), N = $('#vtN', body), L = $('#vtLive', body), S = $('#vtSum', body);
       const live = () => {
         const n = numOf(A.value); if (!n) { L.textContent = '輸入金額會即時算出這張的稅額'; L.className = 'vt-live'; return; }
@@ -1310,7 +1311,7 @@ function openInfo(){
     ['時差', '雅加達（WIB, UTC+7）比台灣慢 1 小時。這個頁面的時間都是當地時間。'],
     ['天氣', '12 月是雨季，常見午後雷陣雨。戶外行程盡量排上午，碰到下雨就按「雨天備案」。帶把折傘、防水鞋。'],
     ['交通', 'Grab／Gojek 最方便，上車前核對車牌。尖峰（07–10、16–20）和下雨時塞車嚴重；交通預設「依時段」，會照出發時間自動估車程，碰到大塞車可以切到「塞爆」重算。MRT 南北線乾淨準時，適合 Thamrin ↔ Blok M。'],
-    ['退稅', '只有門口貼「Tax Free Shop」的店能退（2026 年稅率 12%，一般商品實際約 11%）。結帳時出示護照、拿退稅發票；每張發票稅額要 Rp 50k 以上，全部加起來稅額要 Rp 500k 以上（約買 Rp 5jt）。可能要先在「VAT Refund for Tourists」App 申請，每次入境只能申請一次。離境當天到第三航廈先去 VAT Refund 櫃台（Gate 1、2 樓，24 小時）領完錢，再去報到、托運、登機；商品要帶著給櫃台看，現金最多 Rp 5jt。目前行程的購物預算約 Rp 1–1.3jt，退不到。首頁和右上角的發票圖示可以即時算退稅。'],
+    ['退稅', '只有門口貼「Tax Free Shop」的店能退（2026 年稅率 12%，一般商品實際約 11%）。結帳時出示護照、拿退稅發票；每張發票稅額要 Rp 50k 以上，全部加起來稅額要 Rp 500k 以上（約買 Rp 5jt）。可能要先在「VAT Refund for Tourists」App 申請，每次入境只能申請一次。退稅商品放手提、不要托運。離境當天先報到拿登機證，再到第三航廈 VAT Refund 櫃台（Gate 1、2 樓，24 小時）出示護照、登機證、發票和商品，領完錢再出境登機；現金最多 Rp 5jt。目前行程的購物預算約 Rp 1–1.3jt，退不到。首頁和右上角的發票圖示可以即時算退稅。'],
     ['付款', '大商場、餐廳可刷卡；路邊攤、小店用現金。餐廳「++」約加 21%（稅 + 服務費），小費隨意。'],
     ['插座', '220–230V，雙圓孔（C／F 型），台灣電器需要轉接頭。'],
     ['禮儀', '參觀清真寺穿過膝、遮肩，女生帶絲巾；用右手遞東西。'],

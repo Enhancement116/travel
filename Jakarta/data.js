@@ -335,6 +335,6 @@ const SEED = [
     { id:'f3', title:'退房 Check-out', place:'Thamrin, Jakarta', fixed:'12:00', pri:'anchor', dur:20, minDur:20, move:75, mode:'grab', cost:0,
       note:'週六往機場也可能塞車，Grab 抓 60～90 分鐘。' },
     { id:'f4', title:'CGK 先退稅領錢・再報到登機', place:'Soekarno-Hatta International Airport', fixed:'14:00', pri:'anchor', dur:150, minDur:150, move:0, mode:'walk', cost:0,
-      note:'航班時間待確認：請改成起飛前 3 小時。有要退稅：①到第三航廈先去 VAT Refund 櫃台（Gate 1、2 樓，24 小時），出示護照、退稅發票、還沒用過的商品，領完錢 ②再去報到、托運 ③出境登機。現金最多退 Rp 5jt，超過的部分要匯款。' },
+      note:'航班時間待確認：請改成起飛前 3 小時。有要退稅：退稅商品放手提、不要托運。①報到拿登機證 ②到 VAT Refund 櫃台（Gate 1、2 樓，24 小時）出示護照、登機證、退稅發票和商品，領完錢 ③再出境登機。現金最多退 Rp 5jt，超過的部分要匯款。' },
   ]},
 ];
