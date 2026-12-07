@@ -2,7 +2,7 @@
    2. 工具
    ========================================================= */
 const STORE = 'jkt2026.plan.v1';
-const SEED_VERSION = 38;   // 修改 SEED 行程後 +1，手機上舊的行程會自動換成新版
+const SEED_VERSION = 39;   // 修改 SEED 行程後 +1，手機上舊的行程會自動換成新版
 const RATE_KEY = 'jkt2026.rate';
 const FALLBACK_RATE = 530;              // 1 TWD ≈ 530 IDR（離線時用）
 const PRI = {
