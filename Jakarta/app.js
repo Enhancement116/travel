@@ -474,15 +474,15 @@ function planRescue(dayId){
    6. 畫面
    ========================================================= */
 function render(){
-  const home = screen === 'home';
+  const home = screen === 'home', sum = screen === 'sum';
   document.body.classList.toggle('dayscreen', !home);
   document.body.classList.toggle('homescreen', home);
-  $('#tabs').innerHTML = home ? '' : renderTabs();
-  $('#day').innerHTML = home ? renderHome() : renderDay(curDay());
-  annotateRp($('#day'));
+  $('#tabs').innerHTML = home || sum ? '' : renderTabs();
+  $('#day').innerHTML = home ? renderHome() : sum ? renderSummary() : renderDay(curDay());
+  if (!sum) annotateRp($('#day'));
   document.body.classList.toggle('docked', !!$('.factions.dock'));
-  document.body.classList.toggle('focusmode', !home && (state.view || 'focus') === 'focus');
-  { const d = curDay(); $('#abDay').textContent = `Day ${state.days.indexOf(d) + 1}・${d.title}`; }
+  document.body.classList.toggle('focusmode', !home && !sum && (state.view || 'focus') === 'focus');
+  { const d = curDay(); $('#abDay').textContent = sum ? '旅程總結' : `Day ${state.days.indexOf(d) + 1}・${d.title}`; }
   tickClocks();
   keepAwake();
 }
@@ -518,7 +518,7 @@ function renderHome(){
   const all = { c:{}, tot:[0, 0], n:0 };   // 全程總計：每天依目前選的方案
   state.days.forEach(d => { const sp = spendOf(compute(d)); all.n += sp.n; all.tot[0] += sp.tot[0]; all.tot[1] += sp.tot[1];
     Object.entries(sp.c).forEach(([k, v]) => { all.c[k] = all.c[k] || [0, 0]; all.c[k][0] += v[0]; all.c[k][1] += v[1]; }); });
-  const totBox = all.n ? `<section class="tripsum"><div class="home-k">全程總計・${state.days.length} 天</div>
+  const totBox = all.n ? `<section class="tripsum"><div class="home-k">行前預估・${state.days.length} 天</div>
       <div class="ts-big"><span>2 人約</span><b>${kRange(all.tot.map(Math.round))}</b><small>≈ ${kTWD(all.tot)}</small></div>
       ${spendGrid(all)}
       <p class="ts-note">含 Grab、吃喝、按摩、門票、購物；分頭的日子照目前選的方案算。不含機票、住宿。</p></section>` : '';
@@ -529,8 +529,33 @@ function renderHome(){
                      : `<b>還差稅額 Rp ${comma(vs.need)}</b><small>約再買 Rp ${comma(vs.needBuy)} ≈ NT$ ${comma(vs.needBuy / rate)}・已記 ${vs.rows.length} 張</small>`)
         : `<b>目前會退 Rp 0</b><small>合計最低要買 Rp ${comma(buyFor(VAT_MIN_TOTAL))} ≈ NT$ ${comma(buyFor(VAT_MIN_TOTAL) / rate)}</small>`}</span>
       <span class="mb-r">計算 ${ic('arrow', 14)}</span></button>`;
-  return `<section class="home"><div class="home-k">選擇日期</div>${list}</section>${totBox}${vatBox}
+  const sumBox = `<button class="vatcard sumcard" data-act="open-sum"><span class="vc-l"><span class="home-k">旅程總結</span>
+      <b>實際花費 ${ntd(SUMMARY.total)}</b><small>2 人・含機票住宿・實際走的行程</small></span><span class="mb-r">打開 ${ic('arrow', 14)}</span></button>`;
+  return `${sumBox}<section class="home"><div class="home-k">原訂行程</div>${list}</section>${totBox}${vatBox}
     <p class="tail">Selamat jalan · 一路順風</p>`;
+}
+/* ---------- 旅程總結：實際行程與花費（資料在 summary.js） ---------- */
+const ntd = v => `NT$ ${Math.round(v).toLocaleString('en-US')}`;
+const CUR = { IDR:'Rp', HKD:'HK$', TWD:'NT$' };
+// 原始幣種；全部都是台幣付的就不重複列
+const origOf = o => { const k = Object.keys(o); return k.length === 1 && k[0] === 'TWD' ? '' : k.map(c => `<span>${CUR[c]} ${o[c].toLocaleString('en-US')}</span>`).join(' '); };
+const PLAN_TAG = { '同':['same','照原訂'], '改':['chg','改成'], '加':['add','多去了'], '無':['none','沒有紀錄'] };
+function renderSummary(){
+  const T = SUMMARY.total;
+  const cats = SUMMARY.cats.map(([k, sub, v, o]) => `<tr><th scope="row">${esc(k)}${sub ? `<small>${esc(sub)}</small>` : ''}${origOf(o) ? `<em class="orig">${origOf(o)}</em>` : ''}</th><td>${Math.round(v).toLocaleString('en-US')}</td><td>${(v / T * 100).toFixed(1)}%</td></tr>`).join('');
+  const days = SUMMARY.days.map((d, i) => {
+    const [, m, dd] = d.date.split('-');
+    const plan = d.plan.map(([k, t]) => `<li><i class="pt ${PLAN_TAG[k][0]}">${PLAN_TAG[k][1]}</i><span>${esc(t)}</span></li>`).join('');
+    const stops = d.stops.map(s => `<li class="${s.g ? 'ride' : ''}"><time>${s.t || '—'}</time><span>${s.g ? `${ic('car', 14)}<span class="sr">Grab：</span>` : ''}${esc(s.n)}${s.x ? `<small>${esc(s.x)}</small>` : ''}</span><b>${ntd(s.v)}${origOf(s.o) ? `<em class="orig">${origOf(s.o)}</em>` : ''}</b></li>`).join('');
+    return `<section class="sday"><div class="sd-h"><div class="hd-k">DAY ${pad(i + 1)}・${+m}.${dd} 週${dow(d.date)}</div><h3>${esc(d.title)}</h3><b class="sd-t">${ntd(d.total)}</b><em class="orig">${origOf(d.o)}</em></div>
+      <ul class="splan">${plan}</ul>
+      <details><summary>當天明細・${d.stops.length} 筆</summary><ul class="sstops">${stops}</ul></details></section>`;
+  }).join('');
+  return `<section class="sumhead"><div class="home-k">旅程總結</div><h2>${ntd(T)}</h2><p>2 人 5 天，平均每人 ${ntd(T / 2)}</p></section>
+    <table class="scat"><caption>花費分類</caption><thead><tr><th scope="col">項目</th><th scope="col">台幣</th><th scope="col">占比</th></tr></thead><tbody>${cats}</tbody></table>
+    <div class="home-k sk">實際走的行程</div>${days}
+    <p class="ts-note snote">時間是收據或叫車紀錄的時間，和實際到達可能差幾分鐘；過了午夜的消費算在隔天。每天的金額不含機票和住宿。「沒有紀錄」表示記帳檔裡找不到這一站的消費。<br>台幣是依記帳檔的匯率換算：Rp 1,000 約 NT$ 1.8，HK$ 1 約 NT$ 4.24。台幣付款的就只列台幣。<br>往返雅加達機場的車資、簽證費、網卡、保險沒有記到，不在總額裡。</p>
+    <p class="sback"><button class="pill" data-act="home">回到總覽</button></p>`;
 }
 function renderTabs(){
   const n = nowInfo();
@@ -906,6 +931,7 @@ const actions = {
   money(el){ openMoney(el.dataset.id); },
   route(el){ openRoute(el.dataset.id); },
   home(){ screen = 'home'; peekId = null; ctrlOpen = false; render(); window.scrollTo(0, 0); },
+  'open-sum'(){ screen = 'sum'; peekId = null; render(); window.scrollTo(0, 0); },
   'open-day'(el){ state.active = el.dataset.day; peekId = null; screen = 'day'; save(); render(); window.scrollTo(0, 0); },
   choose(el){ snapshot(); state.choice = state.choice || {}; state.choice[el.dataset.id] = +el.dataset.k; commit('晚餐改成：' + curDay().items.find(x => x.id === el.dataset.id).options[+el.dataset.k].title); },
   add(){ openEdit(null, null); },
@@ -1404,6 +1430,7 @@ document.querySelectorAll('[data-ic]').forEach(el => el.outerHTML = ic(el.datase
   const today = state.days.find(d => d.date === n.date);
   if (today) state.active = today.id;
   if (today && !new URLSearchParams(location.search).get('hub')) screen = 'day';
+  if (location.hash === '#summary') screen = 'sum';
   if (!dayById(state.active)) state.active = state.days[0].id;
   try { const c = JSON.parse(localStorage.getItem(RATE_KEY) || 'null'); if (c) rate = c.r; } catch(e) {}
   const first = autoOptimize(); save();
@@ -1411,7 +1438,7 @@ document.querySelectorAll('[data-ic]').forEach(el => el.outerHTML = ic(el.datase
   if (first && screen === 'day') setTimeout(() => toast(first, false), 700);
   fetchRate();
   setInterval(() => {
-    if (!$('#sheet').hidden) return tickClocks();
+    if (!$('#sheet').hidden || screen === 'sum') return tickClocks();   // 總結頁不重畫，展開的明細才不會收起來
     const auto = autoOptimize(); if (auto) save();
     render(); if (auto) toast(auto, false);
   }, 30000);
